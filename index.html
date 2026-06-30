@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balance Report — 12/29/25</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --border: #dde1e7;
+    --border-subtle: #eef0f3;
+    --text-primary: #1a1f2e;
+    --text-secondary: #4b5563;
+    --text-muted: #9ca3af;
+    --accent-blue: #1d6fdb;
+    --accent-green: #16a34a;
+    --accent-orange: #b45309;
+    --accent-red: #dc2626;
+    --max-col: #16a34a;
+    --min-col: #dc2626;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    max-width: 960px;
+    margin: 0 auto 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+
+  .header-left .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    margin-bottom: 6px;
+  }
+
+  .header-left h1 {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+
+  .header-right {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .header-right .date {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* Legend */
+  .legend {
+    max-width: 960px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .legend-dot.max { background: var(--max-col); }
+  .legend-dot.min { background: var(--min-col); }
+
+  /* Table wrapper */
+  .table-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  thead {
+    background: #f0f2f5;
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 12px 18px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  thead th.num { text-align: right; }
+
+  /* Group rows */
+  tbody tr.group-header td {
+    background: #eef2fb;
+    border-top: 1px solid var(--border);
+    padding: 10px 18px 8px;
+  }
+
+  tbody tr.group-header td .short-code {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--accent-blue);
+    letter-spacing: 0.04em;
+  }
+
+  tbody tr.group-header td .report-date {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-left: 12px;
+  }
+
+  /* Data rows */
+  tbody tr.data-row {
+    border-top: 1px solid var(--border-subtle);
+    transition: background 0.1s;
+  }
+
+  tbody tr.data-row:hover {
+    background: #f0f4ff;
+  }
+
+  tbody tr.data-row td {
+    padding: 10px 18px;
+    color: var(--text-secondary);
+    vertical-align: middle;
+  }
+
+  td.time-cell {
+    color: var(--text-muted);
+    font-size: 12px;
+    width: 80px;
+    padding-left: 32px;
+  }
+
+  td.balance-cell {
+    text-align: right;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 13.5px;
+  }
+
+  td.max-cell {
+    text-align: right;
+    color: var(--max-col);
+    font-weight: 600;
+  }
+
+  td.min-cell {
+    text-align: right;
+    color: var(--min-col);
+    font-weight: 600;
+  }
+
+  td.empty-cell {
+    text-align: right;
+    color: var(--text-muted);
+  }
+
+  /* Badge for max/min */
+  .badge {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-left: 6px;
+    font-weight: 600;
+  }
+  .badge.max-badge { background: rgba(22,163,74,0.10); color: var(--max-col); }
+  .badge.min-badge { background: rgba(220,38,38,0.10); color: var(--min-col); }
+
+  /* Sparkline-style stripe for group separator */
+  .group-stripe {
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-blue) 0%, transparent 60%);
+    opacity: 0.35;
+  }
+
+  /* Footer */
+  .footer {
+    max-width: 960px;
+    margin: 32px auto 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 20px 12px 60px; }
+    .header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    td.time-cell { padding-left: 18px; }
+    thead th, tbody tr.data-row td { padding-left: 10px; padding-right: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <p class="eyebrow">Balance Report</p>
+    <h1>Account Ledger</h1>
+  </div>
+  <div class="header-right">
+    <div class="date">12 / 29 / 25</div>
+    <div>Intraday Snapshot</div>
+    <div>3 Accounts</div>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot max"></span> MAX Balance</div>
+  <div class="legend-item"><span class="legend-dot min"></span> MIN Balance</div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Short Code</th>
+        <th>Report Date</th>
+        <th>Time</th>
+        <th class="num">Available Balance</th>
+        <th class="num">MAX Bal</th>
+        <th class="num">MIN Bal</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- TELS649 -->
+      <tr class="group-header">
+        <td colspan="6">
+          <span class="short-code">TELS649</span>
+          <span class="report-date">12/29/25</span>
+        </td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">00:00</td>
+        <td class="balance-cell">$18,264,951.08</td>
+        <td class="empty-cell">—</td>
+        <td class="empty-cell">—</td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">00:20</td>
+        <td class="balance-cell">$18,264,798.14</td>
+        <td class="empty-cell">—</td>
+        <td class="empty-cell">—</td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">03:50</td>
+        <td class="balance-cell">$18,257,484.04</td>
+        <td class="empty-cell">—</td>
+        <td class="min-cell">$18,257,484.04 <span class="badge min-badge">Min</span></td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">08:20</td>
+        <td class="balance-cell">$18,265,601.65</td>
+        <td class="max-cell">$18,265,601.65 <span class="badge max-badge">Max</span></td>
+        <td class="empty-cell">—</td>
+      </tr>
+
+      <tr><td colspan="6" class="group-stripe"></td></tr>
+
+      <!-- TELS680 -->
+      <tr class="group-header">
+        <td colspan="6">
+          <span class="short-code">TELS680</span>
+          <span class="report-date">12/29/25</span>
+        </td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">00:00</td>
+        <td class="balance-cell">$328.57</td>
+        <td class="max-cell">$328.57 <span class="badge max-badge">Max</span></td>
+        <td class="empty-cell">—</td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">00:10</td>
+        <td class="balance-cell" style="color: var(--accent-orange);">$0.28</td>
+        <td class="empty-cell">—</td>
+        <td class="min-cell">$0.28 <span class="badge min-badge">Min</span></td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">00:45</td>
+        <td class="balance-cell">$327.98</td>
+        <td class="empty-cell">—</td>
+        <td class="empty-cell">—</td>
+      </tr>
+
+      <tr><td colspan="6" class="group-stripe"></td></tr>
+
+      <!-- TELS735 -->
+      <tr class="group-header">
+        <td colspan="6">
+          <span class="short-code">TELS735</span>
+          <span class="report-date">12/29/25</span>
+        </td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">00:00</td>
+        <td class="balance-cell">$12,193,524.60</td>
+        <td class="empty-cell">—</td>
+        <td class="min-cell">$12,193,524.60 <span class="badge min-badge">Min</span></td>
+      </tr>
+      <tr class="data-row">
+        <td></td><td></td>
+        <td class="time-cell">00:10</td>
+        <td class="balance-cell">$12,319,598.77</td>
+        <td class="max-cell">$12,319,598.77 <span class="badge max-badge">Max</span></td>
+        <td class="empty-cell">—</td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+
+<footer class="footer">
+  <span>GENERATED · 12/29/2025</span>
+  <span>3 ACCOUNTS · 9 ENTRIES</span>
+</footer>
+
+</body>
+</html>
